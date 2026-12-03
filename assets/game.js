@@ -1003,6 +1003,7 @@
   soundLabel();
   tabs.insertBefore(soundToggle, achToggle);
   d.body.appendChild(shop);
+  d.body.classList.add("game-ui");
 
   function setView(v) {
     view = v;
