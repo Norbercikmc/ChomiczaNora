@@ -287,3 +287,60 @@ body.game-ui {
 @media(prefers-reduced-motion:reduce){
   .game-ui .shop,.game-ui .shop__toggle,.game-ui .up{transition:none}
 }
+
+/* Motion layer — decorative and independent of game state. */
+.dock :is(button,a){
+  transition:background .22s ease,border-color .22s ease,box-shadow .22s ease,translate .22s ease,scale .14s ease;
+}
+.dock :is(button,a):active{scale:.97}
+.game-ui .glow{opacity:.42}
+.game-ui .glow--1{opacity:.5}
+.game-ui .glow--2{opacity:.34}
+.game-ui .glow--3{opacity:.22}
+.game-ui .stars{animation-name:cn-stars}
+@keyframes cn-stars{from{opacity:.16}to{opacity:.48}}
+.game-ui .logo-wrap{animation:cn-enter .55s cubic-bezier(.2,.75,.2,1) both}
+.game-ui .shop{animation:cn-enter .5s cubic-bezier(.2,.75,.2,1) both}
+.game-ui .dock{animation:cn-enter .45s cubic-bezier(.2,.75,.2,1) both}
+@keyframes cn-enter{from{opacity:0;translate:0 10px}to{opacity:1;translate:0 0}}
+.game-ui .shop__list:not([hidden]){animation:cn-panel .23s cubic-bezier(.2,.8,.2,1) both}
+@keyframes cn-panel{from{opacity:0;translate:0 5px}to{opacity:1;translate:0 0}}
+.game-ui .shop__toggle[data-nav]{
+  transition:background .2s ease,border-color .2s ease,box-shadow .2s ease,scale .15s ease;
+}
+.game-ui .shop__toggle[data-nav]::before{
+  transition:filter .25s ease,scale .22s cubic-bezier(.2,.8,.2,1);
+}
+.game-ui .shop__toggle[data-nav]:active{scale:.96}
+.game-ui .shop__toggle[data-nav][aria-expanded="true"]::before{filter:brightness(1.1) saturate(1.08)}
+.game-ui .shop__toggle.has-reward{animation:cn-reward 2s ease-in-out 3}
+@keyframes cn-reward{
+  0%,100%{box-shadow:0 0 0 1px var(--game-gold)}
+  50%{box-shadow:0 0 0 1px var(--game-gold),0 0 12px rgba(239,208,140,.35)}
+}
+.game-ui .up{transition:background .2s ease,border-color .2s ease,box-shadow .2s ease,scale .15s ease}
+.game-ui button.up:not(.is-locked):active{scale:.985}
+.game-ui .board__save{transition:background .2s ease,scale .15s ease}
+.game-ui .board__save:not(:disabled):active{scale:.98}
+.game-ui .pass__fill{background-size:160% 100%;animation:cn-pass 4s ease-in-out 3 alternate}
+@keyframes cn-pass{from{background-position:0 50%}to{background-position:100% 50%}}
+.game-ui .pop{
+  color:var(--game-gold);text-shadow:0 2px 6px #000,0 0 12px rgba(239,208,140,.38);
+  font-variant-numeric:tabular-nums;
+}
+@media(hover:hover) and (pointer:fine){
+  .dock :is(button,a):not(:disabled):hover{translate:0 -2px}
+  .game-ui .shop__toggle[data-nav]:hover::before{scale:1.04}
+  .game-ui button.up:not(.is-locked):hover{box-shadow:inset 2px 0 0 #b9a2ff}
+  .game-ui .board__save:not(:disabled):hover{background:#7962d2}
+}
+@media(prefers-reduced-motion:reduce){
+  .dock :is(button,a),.game-ui .shop__toggle[data-nav],.game-ui .shop__toggle[data-nav]::before,
+  .game-ui .up,.game-ui .board__save,.game-ui .pass__fill{
+    transition:none!important;animation:none!important;translate:none!important;scale:none!important;
+  }
+  .game-ui .logo-wrap,.game-ui .shop,.game-ui .dock,.game-ui .shop__list:not([hidden]){
+    animation:none!important;translate:none!important;
+  }
+  .game-ui .pop{animation:none!important;transform:translateX(-50%)}
+}
