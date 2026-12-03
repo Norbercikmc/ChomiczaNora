@@ -243,7 +243,6 @@ body.game-ui {
   .game-ui .dock{grid-row:3;gap:.25rem;padding:.25rem}
   .game-ui .dock button,.game-ui .dock a{padding:.35rem .55rem;font-size:.73rem;min-height:2.4rem}
   .game-ui:has(.shop__toggle[aria-expanded="true"]) .logo{width:min(200px,46vw,23dvh)}
-  .game-ui .secret{display:none}
 }
 @media(max-height:500px) and (max-width:799px){
   body.game-ui{overflow:auto;min-height:480px;height:auto;grid-template-rows:minmax(190px,1fr) minmax(0,auto) auto}
