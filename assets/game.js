@@ -1024,6 +1024,28 @@
   // Decorative feedback only. Never change scores or submit extra game actions.
   var motionPreference = window.matchMedia("(prefers-reduced-motion: reduce)");
   var feedback = new WeakMap();
+  var sparkCount = 0, sparkSequence = 0;
+  // Bounded, visual-only particles. No timers change the game or its random stream.
+  function clickSparks(x, y) {
+    if (motionPreference.matches || d.hidden || sparkCount >= 36) return;
+    var total = Math.min(5, 36 - sparkCount);
+    var phase = (sparkSequence++ % 12) * Math.PI / 6;
+    for (var i = 0; i < total; i++) {
+      var angle = phase + i * Math.PI * 2 / total;
+      var distance = 25 + (i % 3) * 13;
+      var spark = el("span", "cn-spark");
+      spark.setAttribute("aria-hidden", "true");
+      spark.style.left = x + "px";
+      spark.style.top = y + "px";
+      spark.style.setProperty("--spark-x", Math.cos(angle) * distance + "px");
+      spark.style.setProperty("--spark-y", Math.sin(angle) * distance + "px");
+      d.body.appendChild(spark);
+      sparkCount++;
+      (function (node) {
+        setTimeout(function () { node.remove(); sparkCount--; }, 580);
+      })(spark);
+    }
+  }
   function visualFeedback(node, frames, duration) {
     if (!node || !node.isConnected || !node.animate || motionPreference.matches || d.hidden) return;
     var now = performance.now(), old = feedback.get(node);
@@ -1195,6 +1217,7 @@
       x = rect.left + rect.width / 2;
       y = rect.top + rect.height / 2;
     }
+    clickSparks(x, y);
     pop(x + (Math.random() * 40 - 20), y - 10, "+" + fmt(gain));
     render();
   });
