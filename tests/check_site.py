@@ -42,6 +42,9 @@ def main():
     assert "assets/game.js" in (ROOT / "assets/page.js").read_text(encoding="utf-8")
     assert (ROOT / "assets/game.css").is_file()
     assert (ROOT / "images/Logo.png").is_file()
+    for name in ("game-nav-icons.webp", "game-nav-buttons.webp"):
+        data = (ROOT / "assets" / name).read_bytes()
+        assert data[:4] == b"RIFF" and data[8:12] == b"WEBP", name
     print("OK: local HTML references and game assets")
 
 

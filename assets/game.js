@@ -990,7 +990,7 @@
   var soundToggle = el("button", "shop__toggle");
   soundToggle.type = "button";
   function soundLabel() {
-    soundToggle.textContent = soundOn ? "🔊" : "🔇";
+    soundToggle.textContent = "Dźwięk";
     soundToggle.setAttribute("aria-label", soundOn ? "Wyłącz dźwięk" : "Włącz dźwięk");
     soundToggle.setAttribute("aria-pressed", String(soundOn));
   }
@@ -1001,7 +1001,23 @@
     sfx("buy");
   });
   soundLabel();
-  tabs.insertBefore(soundToggle, achToggle);
+  // Two explicit navigation groups, independent of the order in which panels are built.
+  [
+    [soundToggle, "sound", "Dźwięk"],
+    [achToggle, "ach", "Nagrody"],
+    [statsToggle, "stats", "Staty"],
+    [passToggle, "pass", "Karnet"],
+    [balToggle, "bal", "Balans"],
+    [gambleToggle, "gamble", "Gamba"],
+    [boardToggle, "board", "Ranking"],
+    [toggle, "up", "Ulepszenia"]
+  ].forEach(function (item) {
+    var button = item[0];
+    button.dataset.nav = item[1];
+    if (item[1] !== "sound") button.textContent = item[2];
+    button.title = item[2];
+    tabs.appendChild(button);
+  });
   d.body.appendChild(shop);
   d.body.classList.add("game-ui");
 
