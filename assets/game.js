@@ -1021,6 +1021,24 @@
   d.body.appendChild(shop);
   d.body.classList.add("game-ui");
 
+  // Decorative feedback only. Never change scores or submit extra game actions.
+  var motionPreference = window.matchMedia("(prefers-reduced-motion: reduce)");
+  var feedback = new WeakMap();
+  function visualFeedback(node, frames, duration) {
+    if (!node || !node.isConnected || !node.animate || motionPreference.matches || d.hidden) return;
+    var now = performance.now(), old = feedback.get(node);
+    if (old && now - old.time < 85) return;
+    if (old) old.animation.cancel();
+    feedback.set(node, {
+      time: now,
+      animation: node.animate(frames, { duration: duration, easing: "cubic-bezier(.2,.8,.2,1)" })
+    });
+  }
+  function purchaseFeedback(row) {
+    visualFeedback(scoreNum, [{ opacity: .8, transform: "scale(1.05)" }, { opacity: 1, transform: "scale(1)" }], 320);
+    visualFeedback(row, [{ boxShadow: "inset 0 0 0 2px #efd08c", transform: "scale(.98)" }, { boxShadow: "inset 0 0 0 0 transparent", transform: "scale(1)" }], 420);
+  }
+
   function setView(v) {
     view = v;
     list.hidden = v !== "up";
@@ -1056,12 +1074,12 @@
   function buy(u) {
     var c = cost(u);
     if (state.nuts < c || !serverReady) return;
-    serverAction("buy", u.id).then(function (ok) { if (ok) sfx("buy"); });
+    serverAction("buy", u.id).then(function (ok) { if (ok) { sfx("buy"); purchaseFeedback(rows[u.id] && rows[u.id].btn); } });
   }
 
   function buyOnce(o) {
     if (bought(o) || state.nuts < o.cost || !serverReady) return;
-    serverAction("once", o.id).then(function (ok) { if (ok) sfx("buy"); });
+    serverAction("once", o.id).then(function (ok) { if (ok) { sfx("buy"); purchaseFeedback(); } });
   }
 
   function render() {
@@ -1169,6 +1187,8 @@
     bump("clicks");
     serverAction("click");
     sfx("click");
+    visualFeedback(hit, [{ transform: "scale(.95)" }, { transform: "scale(1.025)", offset: .55 }, { transform: "scale(1)" }], 250);
+    visualFeedback(scoreNum, [{ transform: "scale(1.035)" }, { transform: "scale(1)" }], 220);
     var x = e.clientX, y = e.clientY;
     if (!x && !y) {
       var rect = hit.getBoundingClientRect();
