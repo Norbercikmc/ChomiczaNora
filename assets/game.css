@@ -269,7 +269,7 @@ body.game-ui {
   .game-ui .logo-wrap{gap:.15rem}
   .game-ui .logo{width:min(265px,58vw,31dvh)}
   .game-ui .score__num{font-size:clamp(1.5rem,6.6vw,2.5rem)}
-  .game-ui .shop{grid-column:1;grid-row:2;max-height:42dvh;padding:.5rem;border-radius:.8rem}
+  .game-ui .shop{grid-column:1;grid-row:2;max-width:480px;justify-self:center;max-height:42dvh;padding:.5rem;border-radius:.8rem}
   .game-ui .shop__tabs{gap:.25rem}
   .game-ui .shop__toggle[data-nav]{min-height:3.1rem}
   .game-ui .shop__toggle:is([data-nav="gamble"],[data-nav="board"],[data-nav="up"]){min-height:44px;max-height:88px}
