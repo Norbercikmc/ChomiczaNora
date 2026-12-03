@@ -41,6 +41,7 @@ def main():
     assert (ROOT / "assets/game.js").is_file()
     assert "assets/game.js" in (ROOT / "assets/page.js").read_text(encoding="utf-8")
     assert (ROOT / "assets/game.css").is_file()
+    assert (ROOT / "assets/cinema.js").is_file()
     assert (ROOT / "images/Logo.png").is_file()
     for name in ("game-nav-icons.webp", "game-nav-buttons.webp"):
         data = (ROOT / "assets" / name).read_bytes()

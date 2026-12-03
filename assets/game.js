@@ -1020,6 +1020,8 @@
   });
   d.body.appendChild(shop);
   d.body.classList.add("game-ui");
+  // Optional visual enhancement; failure must never prevent the game from loading.
+  try { if (window.cnCinema) window.cnCinema.start(); } catch (e) { /* cosmetic only */ }
 
   // Decorative feedback only. Never change scores or submit extra game actions.
   var motionPreference = window.matchMedia("(prefers-reduced-motion: reduce)");
