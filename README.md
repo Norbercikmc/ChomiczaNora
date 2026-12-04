@@ -53,6 +53,6 @@ Nie publikuj tokenów, kluczy SSH, rzeczywistych plików danych graczy ani prywa
 
 ## Wersje i kopie kodu
 
-`main` zawiera listopadowy wygląd strony i gry, z późniejszymi porządkami technicznymi. Grudniowe eksperymenty wizualne zachowano w `backup/pre-november-rollback-20261204` oraz wcześniejszych gałęziach `backup/`. Są to kopie kodu, nie zapisów graczy. Zmiany wyglądu rozwijaj na osobnych gałęziach i scalaj po kontroli CI; nie przywracaj zapisów graczy przy rollbacku frontendu.
+`main` zawiera listopadowy wygląd strony i gry, z późniejszymi porządkami technicznymi. Grudniowe eksperymenty wizualne pozostają w historii `main`: [wersja Cinematic sprzed rollbacku](https://github.com/Norbercikmc/ChomiczaNora/commit/3fd3fec0be4802c8578cea689855f52149257ce4), [wersja listopadowa](https://github.com/Norbercikmc/ChomiczaNora/commit/95ede194979929d614081c875722d4fb879efe6a). Zachowano historię kodu, nie kopie zapisów graczy. Po jednorazowym sprzątaniu jedyną stałą gałęzią jest `main`. Zmiany wyglądu rozwijaj na osobnych gałęziach i scalaj po kontroli CI; nie przywracaj zapisów graczy przy rollbacku frontendu.
 
 Made with ❤️ by Krykiecik z chatem Dżeppetto
