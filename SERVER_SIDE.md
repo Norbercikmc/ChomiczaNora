@@ -1,29 +1,40 @@
-# Chomicze Orzeszki — backend
+# Gra po stronie serwera
 
-## Model działania
+`GameServer.java` jest źródłem prawdy dla sezonu 2: wyniku, produkcji, kliknięć, zakupów, prestiżu, gier losowych, osiągnięć, karnetu i eventów. Przeglądarka wysyła jedynie akcje. Gracz jest identyfikowany przez losowe ciasteczko `HttpOnly`; dane są zapisywane do `game-season2.tsv`, a bany do `game-season2.bans`.
 
-`GameServer.java` jest źródłem prawdy sezonu 2: wynik, produkcja, kliknięcia, zakupy, prestiż, gamba, osiągnięcia, karnet i eventy. Przeglądarka wysyła akcje. Losowe ciasteczko sesji jest HttpOnly. Dane graczy i bany mają osobne pliki; sezon 1 pozostaje archiwum. Lokalny cache przeglądarki nie zmienia autorytatywnego stanu gry.
+## Uruchomienie na VPS
 
-Aktywna gra nalicza pełną produkcję; podczas nieobecności serwer nalicza 25% CPS maksymalnie przez 2 godziny. Limity kliknięć i sesji oraz losowanie po stronie serwera ograniczają nadużycia, ale nie zastępują testów bezpieczeństwa.
+Wymagany jest JDK 11 lub nowszy. Uruchom `GameServer` jako usługę nasłuchującą wyłącznie na `127.0.0.1:8081`. Konto usługi musi mieć zapis do katalogu danych. `RANKING_ADMIN_TOKEN` powinien być losowym sekretem o długości co najmniej 24 znaków.
 
-## Wdrożenie
+```sh
+RANKING_ADMIN_TOKEN='wstaw-tu-losowy-sekret-min-24-znaki' java -Dgameport=8081 -Dgamedata=/var/lib/chomicza/game-season2.tsv -Dgamebans=/var/lib/chomicza/game-season2.bans GameServer.java
+```
 
-- JDK 21 to wersja używana przez workflow wdrożenia; serwer deklaruje zgodność z JDK 11+.
-- API nasłuchuje na loopback; dostęp z internetu wyłącznie przez HTTPS reverse proxy. Trasy: `/game`, `/scores`, `/gamba`, `/admin/*`.
-- Proxy musi obsługiwać Origin, Cookie, Set-Cookie i Authorization, wyłączyć cache odpowiedzi API oraz wiarygodnie ustawiać adres klienta.
-- Konto usługi musi mieć dostęp do właściwego katalogu danych. Token administracyjny musi być losowy, co najmniej 24 znaki, przechowywany poza repozytorium.
-- Ustawienia produkcyjnego hosta, klucze i ścieżki wdrożeniowe są utrzymywane w prywatnej dokumentacji operatora. Nie kopiuj rzeczywistych danych ani sekretów do publicznego repozytorium.
+W reverse proxy dla `api.chomiczanora.pl` skieruj wszystkie poniższe ścieżki do nowego procesu:
 
-Workflow `.github/workflows/deploy-game-server.yml` kompiluje źródło, wysyła je na VPS, restartuje usługę i sprawdza lokalny endpoint `/scores`. W przypadku nieudanego restartu lub health checku próbuje przywrócić poprzednie źródło. Nie kopiuje danych graczy. Wymaga skonfigurowanego sekretu GitHub Actions `VPS_SSH_KEY`, dedykowanego dostępu i zweryfikowanego klucza hosta.
+- `/game` → `127.0.0.1:8081/game`
+- `/scores` → `127.0.0.1:8081/scores`
+- `/gamba` → `127.0.0.1:8081/gamba`
+- `/admin/*` → `127.0.0.1:8081/admin/*`
 
-Kontrola `/scores` potwierdza jedynie dostępność endpointu. Przywrócenie źródła nie odtwarza danych, dlatego przed zmianami zapisu lub ekonomii należy sprawdzić niezależny backup. Zmiany niezwiązane z `GameServer.java` nie wyzwalają automatycznie wdrożenia API.
+Proxy musi przepuszczać `Origin`, `Cookie`, `Set-Cookie` i `Authorization`, wyłączać cache dla API oraz nadpisywać `X-Forwarded-For` adresem klienta. Nie wystawiaj portu 8081 do internetu. Zatrzymaj poprzedni proces `Leaderboard`, żeby ranking i panel admina korzystały z jednego źródła danych.
 
-## Utrzymanie
+Dane sezonu 1 (`scores.tsv`) pozostają archiwum. Nowy serwer nie importuje wyników wysyłanych przez klienta; zaczyna osobny ranking w pliku sezonu 2.
 
-1. Zabezpiecz spójne kopie danych graczy, banów i konfiguracji usługi, poza katalogiem produkcyjnym. Chroń dane i sekrety; zweryfikuj odtworzenie w izolacji.
-2. Przed zmianą backendu wykonaj kompilację i testy na syntetycznych danych. Nigdy nie uruchamiaj testowego procesu z produkcyjnym plikiem zapisu.
-3. Zweryfikuj scenariusze: nowa sesja, powtórzenie i równoległość akcji, limity, zakupy, eventy, ranking, bany, uprawnienia, restart i zapis.
-4. Sprawdź dozwolone Origin, odrzucanie niepoprawnego tokenu, bezpieczne ciasteczka i ochronę panelu przed XSS. CSP i noindex panelu nie stanowią autoryzacji.
-5. Przy regresji zatrzymaj dalsze wdrożenia i porównaj wersję kodu oraz stan danych. Nie przywracaj automatycznie starszego zapisu po zaakceptowanych akcjach graczy.
+## Zakres i ograniczenia
 
-Obecne kontrole CI obejmują składnię JS, lokalne zasoby HTML i kompilację Java. Testy API, pełnej ekonomii, mobilnego interfejsu i odtwarzania danych pozostają osobnym zadaniem; nie są potwierdzone przez te kontrole.
+Ranking, kliknięcia, zakupy, gamba, nagrody eventowe, prestiż, osiągnięcia i karnet są zatwierdzane na serwerze. Aktywna gra nalicza pełną produkcję; podczas nieobecności serwer nalicza 25% CPS maksymalnie przez 2 godziny. Ochrona obejmuje limit tempa kliknięć, limit nowych sesji na adres IP, ograniczenia eventów oraz losowanie nagród po stronie serwera. Wygląd gry, animacje, dźwięki i lokalne narzędzia eksportu/importu panelu pozostają w przeglądarce; lokalny zapis nie może zmienić stanu sezonu 2.
+
+Kod wymaga wdrożenia razem z trasami reverse proxy i sekretem admina. Nie uruchamiaj równolegle starej usługi rankingu pod tym samym API.
+
+## Automatyczne wdrażanie na VPS
+
+Repozytorium zawiera workflow `.github/workflows/deploy-game-server.yml`. Po pushu zmian w `GameServer.java` na `main` workflow kompiluje kod, kopiuje tylko plik źródłowy do `/home/ubuntu/rankingwww`, restartuje `game-server.service` i sprawdza lokalny endpoint `/scores`. Przy błędzie health checku przywracana jest poprzednia wersja źródła. Pliki danych w `/var/lib/chomicza` nie są kopiowane ani kasowane. Workflow można też uruchomić ręcznie z zakładki GitHub Actions.
+
+Na tym VPS publiczny klucz wdrożeniowy jest już dodany do konta `ubuntu`, a osobna reguła sudo pozwala mu restartować wyłącznie `game-server.service` (plik `/etc/sudoers.d/game-server-deploy`, zweryfikowany przez `visudo`). Przed pierwszym wdrożeniem dodaj w GitHub repository secret:
+
+- `VPS_SSH_KEY` — prywatną część klucza bez hasła, którego publiczna część ma fingerprint `SHA256:UW9lI4AopTpddH6nMUIU/OnFvR7EzghzmYYeyWvXqrw`. Wklej ją bezpośrednio w GitHub Settings → Secrets and variables → Actions; nie commituj jej ani nie wysyłaj przez czat. Host key serwera jest przypięty w workflow (ED25519 SHA256: `4QqtMKKwK408VgvcmPBFQwrYQTLwzieYFYS79+CFBcE`).
+
+Host key serwera jest przypięty bezpośrednio w workflow; nie wymaga osobnego secreta.
+
+Workflow nie wdraża `Leaderboard.java`, nie zmienia konfiguracji proxy ani nie importuje danych sezonu 1. Zmiany w innych plikach repozytorium nie restartują serwera gry.

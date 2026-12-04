@@ -990,7 +990,7 @@
   var soundToggle = el("button", "shop__toggle");
   soundToggle.type = "button";
   function soundLabel() {
-    soundToggle.textContent = "Dźwięk";
+    soundToggle.textContent = soundOn ? "🔊" : "🔇";
     soundToggle.setAttribute("aria-label", soundOn ? "Wyłącz dźwięk" : "Włącz dźwięk");
     soundToggle.setAttribute("aria-pressed", String(soundOn));
   }
@@ -1001,67 +1001,8 @@
     sfx("buy");
   });
   soundLabel();
-  // Two explicit navigation groups, independent of the order in which panels are built.
-  [
-    [soundToggle, "sound", "Dźwięk"],
-    [achToggle, "ach", "Nagrody"],
-    [statsToggle, "stats", "Staty"],
-    [passToggle, "pass", "Karnet"],
-    [balToggle, "bal", "Balans"],
-    [gambleToggle, "gamble", "Gamba"],
-    [boardToggle, "board", "Ranking"],
-    [toggle, "up", "Ulepszenia"]
-  ].forEach(function (item) {
-    var button = item[0];
-    button.dataset.nav = item[1];
-    if (item[1] !== "sound") button.textContent = item[2];
-    button.title = item[2];
-    tabs.appendChild(button);
-  });
+  tabs.insertBefore(soundToggle, achToggle);
   d.body.appendChild(shop);
-  d.body.classList.add("game-ui");
-  // Optional visual enhancement; failure must never prevent the game from loading.
-  try { if (window.cnCinema) window.cnCinema.start(); } catch (e) { /* cosmetic only */ }
-
-  // Decorative feedback only. Never change scores or submit extra game actions.
-  var motionPreference = window.matchMedia("(prefers-reduced-motion: reduce)");
-  var feedback = new WeakMap();
-  var sparkCount = 0, sparkSequence = 0;
-  // Bounded, visual-only particles. No timers change the game or its random stream.
-  function clickSparks(x, y) {
-    if (motionPreference.matches || d.hidden || sparkCount >= 36) return;
-    var total = Math.min(5, 36 - sparkCount);
-    var phase = (sparkSequence++ % 12) * Math.PI / 6;
-    for (var i = 0; i < total; i++) {
-      var angle = phase + i * Math.PI * 2 / total;
-      var distance = 25 + (i % 3) * 13;
-      var spark = el("span", "cn-spark");
-      spark.setAttribute("aria-hidden", "true");
-      spark.style.left = x + "px";
-      spark.style.top = y + "px";
-      spark.style.setProperty("--spark-x", Math.cos(angle) * distance + "px");
-      spark.style.setProperty("--spark-y", Math.sin(angle) * distance + "px");
-      d.body.appendChild(spark);
-      sparkCount++;
-      (function (node) {
-        setTimeout(function () { node.remove(); sparkCount--; }, 580);
-      })(spark);
-    }
-  }
-  function visualFeedback(node, frames, duration) {
-    if (!node || !node.isConnected || !node.animate || motionPreference.matches || d.hidden) return;
-    var now = performance.now(), old = feedback.get(node);
-    if (old && now - old.time < 85) return;
-    if (old) old.animation.cancel();
-    feedback.set(node, {
-      time: now,
-      animation: node.animate(frames, { duration: duration, easing: "cubic-bezier(.2,.8,.2,1)" })
-    });
-  }
-  function purchaseFeedback(row) {
-    visualFeedback(scoreNum, [{ opacity: .8, transform: "scale(1.05)" }, { opacity: 1, transform: "scale(1)" }], 320);
-    visualFeedback(row, [{ boxShadow: "inset 0 0 0 2px #efd08c", transform: "scale(.98)" }, { boxShadow: "inset 0 0 0 0 transparent", transform: "scale(1)" }], 420);
-  }
 
   function setView(v) {
     view = v;
@@ -1098,12 +1039,12 @@
   function buy(u) {
     var c = cost(u);
     if (state.nuts < c || !serverReady) return;
-    serverAction("buy", u.id).then(function (ok) { if (ok) { sfx("buy"); purchaseFeedback(rows[u.id] && rows[u.id].btn); } });
+    serverAction("buy", u.id).then(function (ok) { if (ok) sfx("buy"); });
   }
 
   function buyOnce(o) {
     if (bought(o) || state.nuts < o.cost || !serverReady) return;
-    serverAction("once", o.id).then(function (ok) { if (ok) { sfx("buy"); purchaseFeedback(); } });
+    serverAction("once", o.id).then(function (ok) { if (ok) sfx("buy"); });
   }
 
   function render() {
@@ -1211,15 +1152,12 @@
     bump("clicks");
     serverAction("click");
     sfx("click");
-    visualFeedback(hit, [{ transform: "scale(.95)" }, { transform: "scale(1.025)", offset: .55 }, { transform: "scale(1)" }], 250);
-    visualFeedback(scoreNum, [{ transform: "scale(1.035)" }, { transform: "scale(1)" }], 220);
     var x = e.clientX, y = e.clientY;
     if (!x && !y) {
       var rect = hit.getBoundingClientRect();
       x = rect.left + rect.width / 2;
       y = rect.top + rect.height / 2;
     }
-    clickSparks(x, y);
     pop(x + (Math.random() * 40 - 20), y - 10, "+" + fmt(gain));
     render();
   });
