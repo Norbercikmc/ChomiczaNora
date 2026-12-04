@@ -1,0 +1,21 @@
+# Local builds and caches
+/build/
+*.class
+__pycache__/
+*.py[cod]
+/node_modules/
+
+# Local configuration and private data
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.tsv
+*.bans
+
+# Local editor / OS metadata
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
