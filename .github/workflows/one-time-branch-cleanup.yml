@@ -1,0 +1,38 @@
+name: One-time branch cleanup
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/one-time-branch-cleanup.yml']
+permissions:
+  contents: write
+jobs:
+  prune:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Delete only reviewed merged branches
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY" = "Norbercikmc/ChomiczaNora"
+          test "$GITHUB_REF" = "refs/heads/main"
+          declare -a leases=() deletions=()
+          while read -r sha name; do
+            ref="refs/heads/$name"
+            current=$(git ls-remote --heads origin "$ref" | cut -f1)
+            if [[ -z "$current" ]]; then continue; fi
+            test "$current" = "$sha"
+            git merge-base --is-ancestor "$sha" "$GITHUB_SHA"
+            leases+=("--force-with-lease=$ref:$sha")
+            deletions+=(":$ref")
+          done <<'BRANCHES'
+          c07e248f361605a840f8b1073b99585b06c8afc1 backup/pre-minimal-ui-20261203
+          06295317adbe65ff59b386e004772f7bd5b047b0 cleanup/website-maintenance
+          4081a6dbeda83b801b49c4a95bb16d8c9cad4c27 ui/orzeszki-minimal-preview
+          BRANCHES
+          if (( ${#deletions[@]} )); then
+            git push --atomic "${leases[@]}" origin "${deletions[@]}"
+          fi
+          test "$(git ls-remote --heads origin | cut -f2)" = "refs/heads/main"
